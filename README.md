@@ -12,4 +12,11 @@
 
 ## Cloudflare
 
-Το συνδεδεμένο Workers Build δημοσιεύει τον κλάδο `main` με `npx wrangler deploy`. Το `wrangler.jsonc` ορίζει τον Worker `flamex`, τα στατικά αρχεία στο `public/`, το AI binding `AI` και τον περιορισμό ρυθμού `CHAT_LIMITER`. Η διαδρομή `POST /api/chat` χρησιμοποιεί το `@cf/meta/llama-3.3-70b-instruct-fp8-fast` με όριο 12 αιτημάτων ανά λεπτό ανά IP και τοποθεσία Cloudflare. Η χρήση του μοντέλου προσμετράται στον λογαριασμό Cloudflare του έργου.
+Το συνδεδεμένο Workers Build δημοσιεύει τον κλάδο `main` με `npx wrangler deploy`. Το `wrangler.jsonc` ορίζει τον Worker `flamezero`, τα στατικά αρχεία στο `public/`, το AI binding `AI` και τον περιορισμό ρυθμού `CHAT_LIMITER`. Η διαδρομή `POST /api/chat` χρησιμοποιεί το `@cf/meta/llama-3.3-70b-instruct-fp8-fast` με όριο 12 αιτημάτων ανά λεπτό ανά IP και τοποθεσία Cloudflare. Η χρήση του μοντέλου προσμετράται στον λογαριασμό Cloudflare του έργου.
+
+
+### Έλεγχος λειτουργίας
+
+Το δημόσιο όνομα της εφαρμογής παραμένει FlameX, ενώ το όνομα του συνδεδεμένου Cloudflare Worker είναι `flamezero`. Στο Cloudflare Workers & Pages → flamezero → Overview βρίσκεται ο δημόσιος σύνδεσμος. Η διαδρομή `GET /api/health` εμφανίζει έκδοση, μοντέλο και διαθεσιμότητα bindings χωρίς να κάνει inference ή να καταναλώνει AI quota. Το status ready επιβεβαιώνει μόνο την παρουσία των bindings, όχι επιτυχή πραγματική κλήση AI. Για πλήρη έλεγχο στείλε ένα μήνυμα από το chat.
+
+Η πρόσβαση είναι δημόσια χωρίς λογαριασμό. Ο περιορισμός ανά IP και τοποθεσία Cloudflare δεν είναι καθολικό όριο δαπανών. Παρακολούθησε την κατανάλωση Workers AI από το Cloudflare dashboard.

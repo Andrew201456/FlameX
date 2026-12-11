@@ -78,3 +78,26 @@ test("empty and interrupted streams remain retryable and never become a complete
     await assert.rejects(readReply(streamText(data, 2), () => {}));
   }
 });
+
+
+test("health checks bindings without consuming AI quota", async () => {
+  const url = "https://flamex.example/api/health";
+  const env = environment();
+  env.AI.run = () => assert.fail("health must not call AI");
+  env.CHAT_LIMITER.limit = () => assert.fail("health must not consume rate limit");
+  const res = await worker.fetch(new Request(url), env);
+  assert.equal(res.status, 200);
+  const info = await res.json();
+  assert.equal(info.app, "FlameX");
+  assert.equal(info.status, "ready");
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  assert.equal((await worker.fetch(new Request(url), { ...env, AI: undefined })).status, 503);
+  assert.equal((await worker.fetch(new Request(url, { method: "POST" }), env)).status, 405);
+});
+test("rejects unexpected non-stream provider responses", async () => {
+  const env = environment();
+  env.AI.run = async () => ({ response: "not a stream" });
+  const res = await worker.fetch(request([question("Γεια")]), env);
+  assert.equal(res.status, 502);
+  assert.match(res.headers.get("content-type"), /application\/json/);
+});

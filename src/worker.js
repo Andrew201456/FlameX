@@ -1,6 +1,7 @@
 import { QUESTION_LIMIT, MAX_MESSAGES, CONTEXT_BUDGET, messageBytes } from "../public/context.js";
 
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const APP_VERSION = "1.1.0";
 const BODY_LIMIT = 96 * 1024;
 const PRIVATE_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const INSTRUCTIONS = [
@@ -58,6 +59,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (url.pathname === "/api/health") {
+      if (request.method !== "GET") return error(405, "Χρειάζεται αίτημα GET.", { Allow: "GET" });
+      const ready = typeof env.AI?.run === "function" && typeof env.CHAT_LIMITER?.limit === "function";
+      return Response.json({ app: "FlameX", version: APP_VERSION, status: ready ? "ready" : "unavailable", model: MODEL }, {
+        status: ready ? 200 : 503, headers: PRIVATE_HEADERS
+      });
+    }
     if (url.pathname !== "/api/chat") return error(404, "Η διαδρομή δεν βρέθηκε.");
     if (request.method !== "POST") return error(405, "Χρειάζεται αίτημα POST.", { Allow: "POST" });
     const origin = request.headers.get("Origin");
@@ -80,6 +88,7 @@ export default {
         max_tokens: 1536,
         temperature: 0.6
       });
+      if (!(stream instanceof ReadableStream)) return error(502, "Η υπηρεσία AI επέστρεψε μη έγκυρη απάντηση. Δοκίμασε ξανά.");
       return new Response(stream, {
         headers: { ...PRIVATE_HEADERS, "Content-Type": "text/event-stream; charset=utf-8" }
       });
