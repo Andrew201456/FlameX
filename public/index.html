@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111113">
+  <meta name="description" content="Συζήτησε στα ελληνικά με τον AI βοηθό FlameX.">
+  <title>FlameX</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <button id="shade" class="shade" type="button" aria-label="Κλείσιμο ιστορικού" tabindex="-1" hidden></button>
+    <aside id="sidebar" class="sidebar" aria-label="Πλαϊνό μενού">
+      <div class="side-top">
+        <button id="brand" class="brand" type="button" aria-label="FlameX, νέα συζήτηση"><img src="/mark.svg" alt="" width="31" height="34"><span>Flame<span class="brand-x">X</span></span></button>
+        <button id="close-menu" type="button" class="icon-btn mobile-only" aria-label="Κλείσιμο ιστορικού"><svg><use href="/icons.svg#close"/></svg></button>
+      </div>
+      <button id="new-chat" class="new-chat" type="button"><svg><use href="/icons.svg#plus"/></svg>Νέα συζήτηση</button>
+      <div class="history-head"><h2>Ιστορικό</h2><button id="search-toggle" class="icon-btn" type="button" title="Αναζήτηση στο ιστορικό" aria-label="Αναζήτηση στο ιστορικό" aria-expanded="false" aria-controls="search"><svg><use href="/icons.svg#search"/></svg></button></div>
+      <input id="search" class="search" type="search" aria-label="Αναζήτηση συζητήσεων" placeholder="Αναζήτηση συζητήσεων…" hidden>
+      <nav id="history" class="history" aria-label="Ιστορικό συζητήσεων"></nav>
+      <div class="device"><span class="device-icon"><svg><use href="/icons.svg#monitor"/></svg></span><div><strong>Τοπικό ιστορικό</strong><small>Σε αυτόν τον browser</small></div></div>
+    </aside>
+    <main id="workspace" class="workspace">
+      <header class="topbar">
+        <div class="top-title"><button id="open-menu" type="button" class="icon-btn mobile-only" aria-label="Άνοιγμα ιστορικού" aria-expanded="false" aria-controls="sidebar"><svg><use href="/icons.svg#panel"/></svg></button><svg class="topic-icon"><use href="/icons.svg#chat"/></svg><h1 id="title">Νέα συζήτηση</h1></div>
+        <span class="model" title="Μοντέλο απαντήσεων"><svg><use href="/icons.svg#layers"/></svg>Llama 3.3 <span>70B</span></span>
+      </header>
+      <div id="scroll-area" class="scroll-area">
+        <section id="welcome" class="welcome" aria-labelledby="greeting">
+          <div class="welcome-content">
+            <div class="art" aria-hidden="true"><canvas id="flame" width="620" height="344"></canvas></div>
+            <h2 id="greeting">Τι έχεις στο μυαλό σου;</h2>
+            <div id="home-composer">
+              <form id="composer" class="composer">
+                <label for="prompt" class="sr-only">Το μήνυμά σου</label>
+                <textarea id="prompt" rows="2" maxlength="6000" placeholder="Ρώτησε το FlameX…" required></textarea>
+                <div class="composer-tools"><span id="keyboard-hint" class="keyboard-hint"><kbd>Shift</kbd><span>+</span><kbd>Enter</kbd><span>για νέα γραμμή</span></span><button id="send" class="send" type="submit" aria-label="Αποστολή μηνύματος" title="Αποστολή μηνύματος" disabled><svg><use id="send-icon" href="/icons.svg#arrow"/></svg></button></div>
+              </form>
+            </div>
+            <div class="suggestions" role="group" aria-label="Ιδέες για να ξεκινήσεις">
+              <button type="button" data-starter="email"><span class="suggest-icon"><svg><use href="/icons.svg#pen"/></svg></span>Γράψε ένα email<svg class="away"><use href="/icons.svg#away"/></svg></button>
+              <button type="button" data-starter="code"><span class="suggest-icon"><svg><use href="/icons.svg#code"/></svg></span>Εξήγησε κώδικα<svg class="away"><use href="/icons.svg#away"/></svg></button>
+              <button type="button" data-starter="ideas"><span class="suggest-icon"><svg><use href="/icons.svg#bulb"/></svg></span>Βρες ιδέες<svg class="away"><use href="/icons.svg#away"/></svg></button>
+            </div>
+          </div>
+        </section>
+        <section id="thread" class="thread" aria-label="Μηνύματα συζήτησης" hidden></section>
+      </div>
+      <div id="dock" class="dock" hidden></div>
+    </main>
+  </div>
+  <dialog id="delete-dialog"><h2>Διαγραφή συζήτησης;</h2><p id="delete-title"></p><form method="dialog"><button class="secondary" value="cancel" autofocus>Ακύρωση</button><button class="confirm" value="delete">Διαγραφή</button></form></dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+  <noscript>Ενεργοποίησε τη JavaScript για να συνομιλήσεις με το FlameX.</noscript>
+</body>
+</html>
