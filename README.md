@@ -12,7 +12,7 @@
 
 ## Cloudflare
 
-Το συνδεδεμένο Workers Build δημοσιεύει τον κλάδο `main` με `npx wrangler deploy`. Το `wrangler.jsonc` ορίζει τον Worker `flamezero`, τα στατικά αρχεία στο `public/`, το AI binding `AI` και τον περιορισμό ρυθμού `CHAT_LIMITER`. Η διαδρομή `POST /api/chat` χρησιμοποιεί το `@cf/meta/llama-3.3-70b-instruct-fp8-fast` με όριο 12 αιτημάτων ανά λεπτό ανά IP και τοποθεσία Cloudflare. Η χρήση του μοντέλου προσμετράται στον λογαριασμό Cloudflare του έργου.
+Το συνδεδεμένο Workers Build δημοσιεύει τον κλάδο `main` με `npx wrangler deploy`. Το `wrangler.jsonc` ορίζει τον Worker `flamezero`, τα στατικά αρχεία στο `public/`, το AI binding `AI` και τον περιορισμό ρυθμού `CHAT_LIMITER`. Η διαδρομή `POST /api/chat` χρησιμοποιεί το `@cf/openai/gpt-oss-120b` με όριο 12 αιτημάτων ανά λεπτό ανά IP και τοποθεσία Cloudflare. Η χρήση του μοντέλου προσμετράται στον λογαριασμό Cloudflare του έργου.
 
 
 ### Έλεγχος λειτουργίας
@@ -20,3 +20,7 @@
 Το δημόσιο όνομα της εφαρμογής παραμένει FlameX, ενώ το όνομα του συνδεδεμένου Cloudflare Worker είναι `flamezero`. Στο Cloudflare Workers & Pages → flamezero → Overview βρίσκεται ο δημόσιος σύνδεσμος. Η διαδρομή `GET /api/health` εμφανίζει έκδοση, μοντέλο και διαθεσιμότητα bindings χωρίς να κάνει inference ή να καταναλώνει AI quota. Το status ready επιβεβαιώνει μόνο την παρουσία των bindings, όχι επιτυχή πραγματική κλήση AI. Για πλήρη έλεγχο στείλε ένα μήνυμα από το chat.
 
 Η πρόσβαση είναι δημόσια χωρίς λογαριασμό. Ο περιορισμός ανά IP και τοποθεσία Cloudflare δεν είναι καθολικό όριο δαπανών. Παρακολούθησε την κατανάλωση Workers AI από το Cloudflare dashboard.
+
+## GitHub Agent & HTML preview (1.2)
+
+Το chat χρησιμοποιεί GPT-OSS 120B μέσω Workers AI. Τα HTML fenced blocks έχουν sandboxed preview με JavaScript, χωρίς πρόσβαση στο ιστορικό, στο GitHub token ή σε εξωτερικά αιτήματα. Από GitHub Agent συνδέεσαι με δικό σου fine-grained personal access token (selected repositories, Contents read/write, Metadata read). Το token δεν αποθηκεύεται ούτε περνά στο AI. Η λειτουργία διαβάζει το tree και επιλεγμένα αρχεία, ζητά σχέδιο από το μοντέλο και δείχνει πλήρεις προτεινόμενες αλλαγές. Το commit γίνεται μόνο με ρητή έγκριση, χωρίς force push, στον default branch εφόσον το HEAD δεν άλλαξε. Δεν εκτελεί tests ή shell commands. Μεγάλα/δυαδικά αρχεία και workflows δεν τροποποιούνται. Η δημόσια πρόσβαση στο απλό chat παραμένει χωρίς login.

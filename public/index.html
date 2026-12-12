@@ -8,7 +8,9 @@
   <title>FlameX</title>
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/agent.css">
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/agent.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -27,7 +29,7 @@
     <main id="workspace" class="workspace">
       <header class="topbar">
         <div class="top-title"><button id="open-menu" type="button" class="icon-btn mobile-only" aria-label="Άνοιγμα ιστορικού" aria-expanded="false" aria-controls="sidebar"><svg><use href="/icons.svg#panel"/></svg></button><svg class="topic-icon"><use href="/icons.svg#chat"/></svg><h1 id="title">Νέα συζήτηση</h1></div>
-        <span class="model" title="Μοντέλο απαντήσεων"><svg><use href="/icons.svg#layers"/></svg>Llama 3.3 <span>70B</span></span>
+        <div class="agent-top"><button type="button" id="open-agent" class="agent-button">GitHub Agent</button><span class="model" title="Μοντέλο απαντήσεων">GPT-OSS <span>120B</span></span></div>
       </header>
       <div id="scroll-area" class="scroll-area">
         <section id="welcome" class="welcome" aria-labelledby="greeting">
@@ -54,6 +56,8 @@
     </main>
   </div>
   <dialog id="delete-dialog"><h2>Διαγραφή συζήτησης;</h2><p id="delete-title"></p><form method="dialog"><button class="secondary" value="cancel" autofocus>Ακύρωση</button><button class="confirm" value="delete">Διαγραφή</button></form></dialog>
+  <dialog id="agent-dialog" class="agent-dialog"><div class="agent-title"><h2>GitHub Agent</h2><button id="agent-close" type="button" class="agent-button">Κλείσιμο</button></div><p>Σύνδεσε το δικό σου GitHub. Το token μένει μόνο στη μνήμη της καρτέλας και δεν αποστέλλεται στο AI. Ο κώδικας των επιλεγμένων αρχείων αποστέλλεται στο Workers AI.</p><div class="agent-fields"><label>GitHub fine-grained token<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label><button id="gh-connect" type="button" class="agent-button">Σύνδεση</button><button id="gh-disconnect" type="button" class="agent-button" disabled>Αποσύνδεση</button><label>Repository<select id="gh-repo" disabled></select></label><label>Τι θέλεις να αλλάξω;<textarea id="gh-task" rows="4" maxlength="6000" placeholder="Π.χ. Διόρθωσε το mobile layout και κάνε commit"></textarea></label><button id="gh-plan" type="button" class="agent-button" disabled>Ανάλυση &amp; προτεινόμενες αλλαγές</button></div><p id="gh-status" role="status" aria-live="polite"></p><div id="gh-review"></div><button id="gh-commit" type="button" class="agent-button primary-agent" hidden>Έγκριση και commit</button><p class="agent-note">Δεν εκτελούνται tests ή builds από το AI. Έλεγξε τον κώδικα πριν εγκρίνεις το commit.</p></dialog>
+  <dialog id="preview-dialog" class="preview-dialog"><div class="agent-title"><h2>HTML Preview</h2><div><button id="preview-toggle" type="button" class="agent-button">Κώδικας</button> <button id="preview-close" type="button" class="agent-button">Κλείσιμο</button></div></div><iframe id="preview-frame" title="HTML preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><textarea id="preview-source" aria-label="HTML κώδικας" hidden></textarea><p class="agent-note">Απομονωμένη προεπισκόπηση · εξωτερικά αιτήματα απενεργοποιημένα.</p></dialog>
   <div id="notice" class="notice" role="status" hidden></div>
   <div id="announce" class="sr-only" aria-live="polite"></div>
   <noscript>Ενεργοποίησε τη JavaScript για να συνομιλήσεις με το FlameX.</noscript>

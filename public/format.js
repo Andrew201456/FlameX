@@ -1,3 +1,4 @@
+import { showPreview } from "./preview-ui.js";
 const SVG = "http://www.w3.org/2000/svg";
 export function el(tag, className = "", text = "") {
   const element = document.createElement(tag);
@@ -58,10 +59,15 @@ export function markdown(text, copy) {
     if (block) {
       const contents = [];
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) contents.push(lines[i++]);
-      if (i < lines.length) i++;
+      const complete = i < lines.length;
+      if (complete) i++;
       const code = contents.join("\n");
       const box = el("div", "code-block"), bar = el("div", "code-head"), pre = el("pre");
       bar.append(el("span", "", block[1].trim().slice(0, 40) || "Κώδικας"), action("copy", "Αντιγραφή κώδικα", () => copy(code)));
+      if (complete && /^(html|htm)$/i.test(block[1].trim())) {
+        const preview = el("button", "agent-button", "Προεπισκόπηση"); preview.type = "button";
+        preview.addEventListener("click", () => showPreview(code)); bar.append(preview);
+      }
       pre.append(el("code", "", code)); box.append(bar, pre); out.append(box);
     } else if (title) {
       const h = el(title[1].length < 3 ? "h3" : "h4"); h.append(inline(title[2])); out.append(h);

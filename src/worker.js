@@ -1,7 +1,9 @@
+import { githubAgent, AGENT_MODEL } from "./github.js";
+import { previewResponse } from "./preview.js";
 import { QUESTION_LIMIT, MAX_MESSAGES, CONTEXT_BUDGET, messageBytes } from "../public/context.js";
 
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const APP_VERSION = "1.1.0";
+const MODEL = AGENT_MODEL;
+const APP_VERSION = "1.2.0";
 const BODY_LIMIT = 96 * 1024;
 const PRIVATE_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const INSTRUCTIONS = [
@@ -10,7 +12,8 @@ const INSTRUCTIONS = [
   "Use the conversation for context and answer follow-up questions directly. Be concise unless the user asks for depth.",
   "When useful, format answers with short paragraphs, lists and fenced code blocks.",
   "You can reason and write using the text supplied. You have no live web, file access or external actions in this chat.",
-  "Be honest about uncertain facts and only claim to have performed actions you actually performed."
+  "Be honest about uncertain facts and only claim to have performed actions you actually performed.",
+  "For coding tasks, identify requirements, inspect provided code, consider edge cases, choose the simplest robust solution, provide complete runnable code when useful, and explain how to verify it. Never claim tests ran unless actually executed. For HTML demos return a complete self-contained html fenced block with inline CSS and JavaScript. The user can preview it in a sandbox. For repository work direct the user to the GitHub Agent button; this chat cannot modify repositories."
 ].join(" ");
 
 function error(status, message, headers = {}) {
@@ -59,6 +62,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (url.pathname === "/api/preview") return previewResponse(request);
+    if (url.pathname.startsWith("/api/github/")) return githubAgent(request, env);
     if (url.pathname === "/api/health") {
       if (request.method !== "GET") return error(405, "Χρειάζεται αίτημα GET.", { Allow: "GET" });
       const ready = typeof env.AI?.run === "function" && typeof env.CHAT_LIMITER?.limit === "function";
@@ -85,7 +90,7 @@ export default {
       const stream = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: INSTRUCTIONS + " Today's date in Athens is " + today + "." }, ...messages],
         stream: true,
-        max_tokens: 1536,
+        max_tokens: 8192,
         temperature: 0.6
       });
       if (!(stream instanceof ReadableStream)) return error(502, "Η υπηρεσία AI επέστρεψε μη έγκυρη απάντηση. Δοκίμασε ξανά.");
