@@ -1,3 +1,4 @@
+import { readBlock, startsBlock } from "./blocks.js";
 import { showPreview } from "./preview-ui.js";
 const SVG = "http://www.w3.org/2000/svg";
 export function el(tag, className = "", text = "") {
@@ -45,26 +46,22 @@ function inline(text) {
 }
 
 // Model output only becomes text nodes or the small set of elements constructed here.
-export function markdown(text, copy) {
+export function markdown(text, copy, running = false) {
   const out = document.createDocumentFragment();
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
-  const fence = /^\s*```(.*)$/;
   const heading = /^\s*(#{1,6})\s+(.+)$/;
   const listItem = /^\s*([-*+]\s+|\d+[.)]\s+)(.+)$/;
   let i = 0;
   while (i < lines.length) {
     const line = lines[i++];
     if (!line.trim()) continue;
-    const block = line.match(fence), title = line.match(heading), item = line.match(listItem);
+    const block = readBlock(lines, i - 1), title = line.match(heading), item = line.match(listItem);
     if (block) {
-      const contents = [];
-      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) contents.push(lines[i++]);
-      const complete = i < lines.length;
-      if (complete) i++;
-      const code = contents.join("\n");
+      const { code, language, html, end } = block;
+      i = end;
       const box = el("div", "code-block"), bar = el("div", "code-head"), pre = el("pre");
-      bar.append(el("span", "", block[1].trim().slice(0, 40) || "Κώδικας"), action("copy", "Αντιγραφή κώδικα", () => copy(code)));
-      if (complete && /^(html|htm)$/i.test(block[1].trim())) {
+      bar.append(el("span", "", language.slice(0, 40) || (html ? "html" : "Κώδικας")), action("copy", "Αντιγραφή κώδικα", () => copy(code)));
+      if (html && code.trim() && !running) {
         const preview = el("button", "agent-button", "Προεπισκόπηση"); preview.type = "button";
         preview.addEventListener("click", () => showPreview(code)); bar.append(preview);
       }
@@ -85,7 +82,7 @@ export function markdown(text, copy) {
       out.append(list);
     } else {
       const paragraph = [line];
-      while (i < lines.length && lines[i].trim() && !fence.test(lines[i]) && !heading.test(lines[i]) && !listItem.test(lines[i])) paragraph.push(lines[i++]);
+      while (i < lines.length && lines[i].trim() && !startsBlock(lines[i]) && !heading.test(lines[i]) && !listItem.test(lines[i])) paragraph.push(lines[i++]);
       const p = el("p"); p.append(inline(paragraph.join("\n"))); out.append(p);
     }
   }

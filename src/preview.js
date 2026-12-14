@@ -7,6 +7,7 @@ export function previewResponse(request) {
     removeEventListener("message", load);
     document.open(); document.write(event.data.html); document.close();
   });
+  if (parent !== window) parent.postMessage({type: "flamex-preview-ready"}, "*");
   <\/script>`, {headers: {
     "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
     "Content-Security-Policy": "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; frame-ancestors 'self'",

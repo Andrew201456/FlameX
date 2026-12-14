@@ -91,7 +91,7 @@ function historyList() {
 function showAnswer(node, turn, chat) {
   const running = jobs.get(chat.id)?.turnId === turn.id;
   const answer = node.querySelector(".answer"), actions = node.querySelector(".actions"), status = node.querySelector(".turn-status");
-  if (turn.answer) answer.replaceChildren(markdown(turn.answer, copy));
+  if (turn.answer) answer.replaceChildren(markdown(turn.answer, copy, running));
   else if (running) {
     const dots = el("span", "thinking");
     dots.setAttribute("aria-label", "Το FlameX γράφει");
